@@ -1,152 +1,78 @@
-# HM-ACADEMIC-CODE-HUB
-An Academic Repository for Programming Assignments, Computer Science Tasks, and Engineering Projects. Managed and Supervised by Eng. Helmi Murad. Dedicated to supporting practical learning, collaborative development, and academic excellence.
-# 📘 دليل رفع وتسليم المشاريع الأكاديمية عبر GitHub
-## HM ACADEMIC CODE HUB
-**Managed & Supervised by Eng. Helmi Murad**
+# 2d Drone Flying Simulation with PyGame
 
-🔗 **المستودع الأكاديمي:**
-https://github.com/HelmiMurad/HM-ACADEMIC-CODE-HUB
+This is a 2D Drone simulation, where the user is able to fly and control a drone. The flight physics are very simplified. This program is only used for teaching purpose and was developed during visiting the lecture "Flight Simulation" at the TU Berlin. The most important features are:
+- Flying the drone manually
+- Clear Interfaces
+- Editor Mode for adding walls
+- Artificial Measurements
 
-### 🎯 أولاً: الهدف من المستودع
-يهدف هذا المستودع إلى استقبال وتنظيم وحفظ:
-- المشاريع البرمجية.
-- التطبيقات العملية.
-- المشاريع التقنية والهندسية.
-- الأكواد والملفات الخاصة بالمقررات الدراسية.
+![Interface](README_img/screenshot1.png "Game Interface")
 
-### 1. إنشاء حساب وتجهيز الأدوات
-1. امتلاك حساب على GitHub: https://github.com/
-2. تثبيت Git على الجهاز: https://git-scm.com/downloads
-3. يمكن استخدام GitHub Desktop لتسهيل عملية الرفع: https://desktop.github.com/
-4. فتح المشروع باستخدام بيئة البرمجة المناسبة مثل VS Code أو PyCharm أو Android Studio أو Visual Studio أو MATLAB.
+Enjoy! :)
 
-### 2. إنشاء نسخة الطالب من المستودع (Fork)
-1. الدخول إلى رابط المستودع الأكاديمي.
-2. تسجيل الدخول إلى GitHub.
-3. الضغط على زر Fork.
-4. اختيار الحساب الشخصي لإنشاء نسخة من المستودع.
-5. نسخ رابط النسخة الجديدة من حساب الطالب.
+## Quickstart guide
 
-### 3. تجهيز المشروع قبل الرفع
-يجب التأكد من:
-- حفظ جميع ملفات المشروع.
-- كتابة اسم الطالب والرقم الجامعي.
-- تحديد اسم المقرر وعنوان المشروع.
-- إضافة ملف README.md يشرح فكرة المشروع وطريقة تشغيله.
-- حذف الملفات المؤقتة وغير الضرورية.
-- عدم رفع كلمات المرور أو مفاتيح API أو البيانات السرية.
-
-### 4. تنظيم ملفات المشروع
-يجب إنشاء مجلد باسم الطالب ورقمه الجامعي داخل مجلد المقرر المناسب، وفق الصيغة:
-
-`UniversityID-FullName`
-
-مثال على التنظيم:
-
-```text
-HM-ACADEMIC-CODE-HUB/
-│
-├── Programming/
-├── OOP-Cpp/
-├── Artificial-Intelligence/
-├── IoT/
-│
-└── OOP-Cpp/
-    └── 2023001-Ahmed-Mohammed/
-        ├── README.md
-        ├── Source-Code/
-        ├── Documentation/
-        └── Project-Files/
-```
-
-### 5. ربط المشروع ورفعه باستخدام Git
-بعد استنساخ نسخة الطالب من GitHub وفتح مجلدها، توضع ملفات المشروع داخل مجلد المقرر، ثم تفتح Terminal أو PowerShell وتنفذ الأوامر التالية:
-
-**أولاً: استنساخ المستودع**
+Make sure to have Python 3.8 or higher installed (although this should also run with Python 3.5 or higher). 
+Navigate to your desired location and clone this repository:
 
 ```bash
-git clone https://github.com/STUDENT-USERNAME/HM-ACADEMIC-CODE-HUB.git
+git clone https://github.com/Erikx3/2D_Pygame_Drone_Simulation.git
 ```
 
-**ثانياً: الدخول إلى المجلد**
-
+Don't forget to install the necessary packages, if you do not have them:
 ```bash
-cd HM-ACADEMIC-CODE-HUB
+pip install -r requirements.txt
 ```
 
-**ثالثاً: إضافة ملفات المشروع**
+Now simply run _main.py_ and enjoy flying!
 
-```bash
-git add .
+## Settings
+
+You are able to change some settings for the drone in _drone.py_ and some general settings in _environment.py_. You will find these settings in bold on top of each script!
+
+## Structure
+
+In case further students would like to use this program, this section provides a short overview about the structure of this program and how to connect a further script to enable automatic flight.
+
+This program consists of three main classes:
+
+- _environment.py_: Foundation for drone and obstacles and user interface
+- _drone.py_: Drone including physics and drawing methods
+- _obstacles.py_: Class to represent obstacles (walls)
+
+The drone and obstacles are living on the environment. The environment is divided in the playground and menu section as seen in the screenshot above. It is important to note, that for the playground an own coordinate systems has been introduced in meters at the bottom left, also indicated in the screenshot at the top.
+This is also the navigation frame used. Transforming between this coordinate frame and the pygame coordinate frame is provided in _environment.py_ and must be done for drawing.
+
+If you would like to write an external script without touching the actual game for testing some autonomous functions on the drone, I provided the following functions and measurement units as an interface:
+
+Function to apply forces for steering the drone:
+```python
+def apply_forces(self, F, M):
+    """
+    This function should be used as an interface for other programs later to apply forces on drone
+
+    :param F: Translational Force as 2-dim array [N]
+    :param M: Rotational Force as 1 dim [Nm]
+    """
+        
+# Example to call this in the external script:
+drone.apply_forces(F=[1,0.5], M=0.5)
 ```
 
-**رابعاً: تسجيل التعديلات**
-
-```bash
-git commit -m "Submit Student Project"
+Function to access measurements:
+```python
+drone.IMU.get_current_meas()
+drone.Laser.get_current_meas()
+# or
+drone.IMU.get_all_meas()
+drone.Laser.get_all_meas()
 ```
 
-**خامساً: رفع الملفات إلى GitHub**
+Please note, that the measurements have their own logging rate. To change these, look at the initialization of the drone.
 
-```bash
-git push origin main
-```
-
-ملاحظة: يستبدل الطالب `STUDENT-USERNAME` باسم حسابه، ويستخدم اسم الفرع الصحيح إذا كان مختلفاً عن main.
-
-### 6. الرفع من بيئة البرمجة مباشرة
-يمكن تنفيذ العملية دون كتابة الأوامر، من خلال واجهة Git في بيئة البرمجة:
-
-- **VS Code:** Source Control → Stage Changes → Commit → Push.
-- **PyCharm:** Git → Commit → Push.
-- **Android Studio:** Git → Commit → Push.
-- **Visual Studio:** Git Changes → Commit All → Push.
-- **MATLAB:** استخدام Git من Terminal أو أدوات إدارة الإصدارات.
-
-### 7. إرسال المشروع للمشرف (Pull Request)
-بعد نجاح رفع الملفات إلى نسخة الطالب:
-
-1. فتح نسخة الطالب على GitHub.
-2. الضغط على Contribute.
-3. اختيار Open pull request.
-4. التأكد من أن المستودع الأصلي هو المستودع المستهدف.
-5. كتابة عنوان واضح للتسليم.
-6. الضغط على Create pull request.
-
-### 8. البيانات المطلوبة عند التسليم
-
-يجب كتابة البيانات التالية في وصف طلب Pull Request:
-
-- Student Name: اسم الطالب.
-- University ID: الرقم الجامعي.
-- Course Name: اسم المقرر.
-- Project Title: عنوان المشروع.
-- Submission Date: تاريخ التسليم.
-- Project Description: وصف مختصر للمشروع.
-
-### 9. ضوابط وتعليمات التسليم
-1. يجب على كل طالب رفع مشروعه داخل مجلده الخاص.
-2. يمنع استخدام أسماء مجهولة أو غير واضحة للمجلدات.
-3. يجب أن تكون المشاريع من إعداد الطالب نفسه.
-4. الالتزام بالمواعيد المحددة للتسليم.
-5. لا يعتبر المشروع معتمداً إلا بعد مراجعته من المشرف.
-6. يجب تنفيذ التعديلات المطلوبة عند إرجاع المشروع للمراجعة.
-7. يمنع رفع كلمات المرور والبيانات الشخصية والمفاتيح السرية.
-8. لا ترفع مجلدات البيئة الافتراضية أو ملفات البناء المؤقتة أو المكتبات القابلة لإعادة التثبيت.
-
-### 10. روابط مهمة
-- GitHub: https://github.com/
-- Git Download: https://git-scm.com/downloads
-- GitHub Desktop: https://desktop.github.com/
-- GitHub Documentation: https://docs.github.com/
-
----
-
-**آلية التسليم باختصار:**
-
-Fork → Clone → Open Project → Organize Files → Git Add → Commit → Push → Pull Request → Instructor Review.
-
-**مع تمنياتنا لجميع الطلاب بالتوفيق والتميز والإبداع.**
-
-**إعداد وإشراف: م. حلمي مراد**
-**HM ACADEMIC CODE HUB**
+You are welcome for contributions in any directions, next bullet points are:
+- enhance flight physics
+- add some fun game features (like scoreboard and gathering coins)
+- try autonomous flight script and some algorithms
+- provide function to load given map and save created map
+- ...
