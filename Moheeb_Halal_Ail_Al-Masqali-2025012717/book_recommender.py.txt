@@ -1,0 +1,230 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+import math
+import re
+from collections import Counter
+
+# 1. قاعدة بيانات الكتب (تشمل اسم المؤلف والوصف لزيادة الدقة)
+books_data = [
+    {"title": "مقدمة ابن خلدون", "author": "ابن خلدون", "genre": "تاريخ اجتماع فلسفة",
+     "keywords": "حضارة عمران سياسة مجتمع تاريخ دول"},
+    {"title": "الرحيق المختوم", "author": "صفي الرحمن المباركفوري", "genre": "سيرة تاريخ دين",
+     "keywords": "السيرة النبوية غزوات مكة المدينة تاريخ إسلامي"},
+    {"title": "أرض زيكولا", "author": "عمرو عبد الحميد", "genre": "رواية خيال فانتازيا",
+     "keywords": "مغامرة ذكاء عملة غامض عالم خيالي سرداب"},
+    {"title": "العادات الذرية", "author": "جيمس كلير", "genre": "تطوير الذات علم نفس",
+     "keywords": "إنتاجية نجاح تغيير سلوك بناء عادات يومية"},
+    {"title": "الخيميائي", "author": "باولو كويلو", "genre": "رواية فلسفة مغامرة",
+     "keywords": "حلم كنز رحلة بحث عن الذات صحراء أندلس"},
+    {"title": "تاريخ موجز للزمان", "author": "ستيفن هوكينج", "genre": "علوم فيزياء فلك",
+     "keywords": "كون ثقوب سوداء نظريات نسبية فضاء مجرات"},
+    {"title": "فن اللامبالاة", "author": "مارك مانسون", "genre": "تطوير الذات علم نفس",
+     "keywords": "سعادة حياة واقعية تفكير إيجابي تحدي مشاكل"},
+    {"title": "رجال في الشمس", "author": "غسان كنفاني", "genre": "رواية أدب سياسة",
+     "keywords": "فلسطين لجوء معاناة صحراء سفر قضية"},
+    {"title": "قوة الآن", "author": "إيكهارت تول", "genre": "تطوير الذات روحانيات",
+     "keywords": "تأمل حاضر سلام داخلي قلق وعي لحظة"},
+    {"title": "الذكاء الاصطناعي وتطبيقاته", "author": "د. أحمد فؤاد", "genre": "تقنية برمجة علوم",
+     "keywords": "خوارزميات بيانات تعلم آلة مستقبل حاسوب ذكاء"},
+    {"title": "البداية والنهاية", "author": "ابن كثير", "genre": "تاريخ دين",
+     "keywords": "قصص الأنبياء أمم سابقة خلافة تاريخ إسلامي"},
+    {"title": "يوتوبيا", "author": "أحمد خالد توفيق", "genre": "رواية خيال علمي",
+     "keywords": "مستقبل طبقية مجتمع صراع مصر ديستوبيا"}
+]
+
+
+# 2. خوارزمية معالجة النصوص العربية (Arabic Normalization)
+def normalize_arabic(text):
+    text = re.sub("[إأآا]", "ا", text)
+    text = re.sub("ى", "ي", text)
+    text = re.sub("ة", "ه", text)
+    text = re.sub(r'[^\w\s]', '', text)
+    return text.lower().strip()
+
+
+# 3. خوارزمية تشابه جيب التمام (Cosine Similarity)
+def calculate_cosine_similarity(text1, text2):
+    words1 = normalize_arabic(text1).split()
+    words2 = normalize_arabic(text2).split()
+
+    vec1 = Counter(words1)
+    vec2 = Counter(words2)
+
+    intersection = set(vec1.keys()) & set(vec2.keys())
+    numerator = sum([vec1[x] * vec2[x] for x in intersection])
+
+    sum1 = sum([vec1[x] ** 2 for x in vec1.keys()])
+    sum2 = sum([vec2[x] ** 2 for x in vec2.keys()])
+    denominator = math.sqrt(sum1) * math.sqrt(sum2)
+
+    if not denominator:
+        return 0.0
+    return float(numerator) / denominator
+
+
+# 4. دوال التفاعل والواجهة
+def recommend_books(event=None):
+    user_input = interest_entry.get().strip()
+    if not user_input:
+        messagebox.showwarning("تنبيه", "الرجاء كتابة اهتماماتك أو اختيار تصنيف من الأزرار السريعة!")
+        return
+
+    for row in result_tree.get_children():
+        result_tree.delete(row)
+
+    recommendations = []
+    for book in books_data:
+        book_features = f"{book['title']} {book['genre']} {book['keywords']}"
+        similarity = calculate_cosine_similarity(user_input, book_features)
+        if similarity > 0:
+            recommendations.append((book["title"], book["author"], book["genre"], round(similarity * 100, 1)))
+
+    recommendations.sort(key=lambda x: x[3], reverse=True)
+
+    if not recommendations:
+        status_label.config(text="❌ لم يتم العثور على كتب مطابقة، جرب كلمات أخرى.", fg="#e74c3c")
+    else:
+        status_label.config(text=f"✅ تم العثور على {len(recommendations)} كتاب مناسب لاهتماماتك", fg="#27ae60")
+        for idx, (title, author, genre, score) in enumerate(recommendations):
+            tag = 'evenrow' if idx % 2 == 0 else 'oddrow'
+            result_tree.insert("", tk.END, values=(f"{score}%", genre, author, title), tags=(tag,))
+
+
+def quick_search(keyword):
+    interest_entry.delete(0, tk.END)
+    interest_entry.insert(0, keyword)
+    recommend_books()
+
+
+def open_add_book_window():
+    add_win = tk.Toplevel(root)
+    add_win.title("إضافة كتاب جديد لقاعدة البيانات")
+    add_win.geometry("420x380")
+    add_win.configure(bg="#ffffff")
+    add_win.resizable(False, False)
+
+    tk.Label(add_win, text="إضافة كتاب جديد للنظام", font=("Segoe UI", 14, "bold"), bg="#ffffff", fg="#1e293b").pack(
+        pady=15)
+
+    fields = [("اسم الكتاب:", "title"), ("اسم المؤلف:", "author"), ("التصنيف (مثال: رواية خيال):", "genre"),
+              ("الكلمات المفتاحية:", "keywords")]
+    entries = {}
+
+    for label_text, key in fields:
+        frame = tk.Frame(add_win, bg="#ffffff")
+        frame.pack(fill="x", padx=30, pady=5)
+        tk.Label(frame, text=label_text, font=("Segoe UI", 10, "bold"), bg="#ffffff", fg="#475569", anchor="e").pack(
+            fill="x")
+        entry = tk.Entry(frame, font=("Segoe UI", 11), justify="right", bg="#f8fafc", relief="solid", bd=1)
+        entry.pack(fill="x", ipady=3)
+        entries[key] = entry
+
+    def save_book():
+        new_book = {k: v.get().strip() for k, v in entries.items()}
+        if all(new_book.values()):
+            books_data.append(new_book)
+            messagebox.showinfo("تم بنجاح", f"تمت إضافة كتاب '{new_book['title']}' إلى قاعدة البيانات بنجاح!")
+            add_win.destroy()
+        else:
+            messagebox.showwarning("خطأ", "يرجى تعبئة جميع الحقول!")
+
+    tk.Button(add_win, text="حفظ الكتاب في النظام", font=("Segoe UI", 11, "bold"), bg="#10b981", fg="white",
+              relief="flat", cursor="hand2", command=save_book).pack(pady=20, ipadx=20, ipady=5)
+
+
+# 5. إعداد الواجهة الرسومية العصرية (Modern GUI)
+root = tk.Tk()
+root.title("نظام التوصية الذكي بالكتب - AI Book Recommender")
+root.geometry("820x620")
+root.configure(bg="#f1f5f9")
+
+# الشريط العلوي (Header Banner)
+header_frame = tk.Frame(root, bg="#1e293b", height=90)
+header_frame.pack(fill="x")
+header_frame.pack_propagate(False)
+
+tk.Label(header_frame, text="📚 نظام اقتراح الكتب الذكي", font=("Segoe UI", 20, "bold"), bg="#1e293b",
+         fg="#ffffff").pack(pady=(12, 2))
+tk.Label(header_frame, text="مدعوم بخوارزمية تشابه جيب التمام (Cosine Similarity) ومعالجة اللغة الطبيعية",
+         font=("Segoe UI", 10), bg="#1e293b", fg="#94a3b8").pack()
+
+# بطاقة البحث الرئيسية (Search Card)
+search_card = tk.Frame(root, bg="#ffffff", highlightbackground="#cbd5e1", highlightthickness=1)
+search_card.pack(fill="x", padx=25, pady=20)
+
+tk.Label(search_card, text="ماذا تحب أن تقرأ اليوم؟ اكتب اهتماماتك أو الكلمات المفتاحية:",
+         font=("Segoe UI", 11, "bold"), bg="#ffffff", fg="#334155").pack(pady=(15, 8))
+
+search_bar_frame = tk.Frame(search_card, bg="#ffffff")
+search_bar_frame.pack(pady=5)
+
+search_btn = tk.Button(search_bar_frame, text="🔍 ابحث واقترح", font=("Segoe UI", 11, "bold"), bg="#2563eb", fg="white",
+                       activebackground="#1d4ed8", activeforeground="white", relief="flat", cursor="hand2",
+                       command=recommend_books)
+search_btn.pack(side="left", padx=(0, 10), ipady=5, ipadx=15)
+
+interest_entry = tk.Entry(search_bar_frame, width=42, font=("Segoe UI", 12), justify="right", bg="#f8fafc",
+                          fg="#0f172a", relief="solid", bd=1)
+interest_entry.pack(side="left", ipady=6)
+interest_entry.bind("<Return>", recommend_books)
+
+# أزرار البحث السريع (Quick Tags)
+tags_frame = tk.Frame(search_card, bg="#ffffff")
+tags_frame.pack(pady=(10, 15))
+
+tk.Label(tags_frame, text=":تجربة سريعة", font=("Segoe UI", 9, "bold"), bg="#ffffff", fg="#64748b").pack(side="right",
+                                                                                                         padx=5)
+
+quick_tags = ["رواية مغامرة", "تطوير الذات", "تاريخ إسلامي", "علوم فضاء", "ذكاء اصطناعي"]
+for tag in quick_tags:
+    btn = tk.Button(tags_frame, text=tag, font=("Segoe UI", 9), bg="#e2e8f0", fg="#334155", relief="flat",
+                    cursor="hand2", command=lambda t=tag: quick_search(t))
+    btn.pack(side="right", padx=4, ipadx=8, ipady=2)
+
+# شريط الحالة وزر الإضافة
+action_frame = tk.Frame(root, bg="#f1f5f9")
+action_frame.pack(fill="x", padx=25, pady=(0, 8))
+
+status_label = tk.Label(action_frame, text="أدخل كلمات البحث أعلاه لعرض التوصيات الذكية", font=("Segoe UI", 10, "bold"),
+                        bg="#f1f5f9", fg="#475569")
+status_label.pack(side="right")
+
+add_book_btn = tk.Button(action_frame, text="➕ إضافة كتاب جديد", font=("Segoe UI", 10, "bold"), bg="#059669",
+                         fg="white", relief="flat", cursor="hand2", command=open_add_book_window)
+add_book_btn.pack(side="left", ipadx=10, ipady=3)
+
+# تنسيق الجدول العصري (Modern Treeview Styling)
+style = ttk.Style()
+style.theme_use("clam")
+style.configure("Treeview", background="#ffffff", foreground="#1e293b", rowheight=35, fieldbackground="#ffffff",
+                font=("Segoe UI", 10), borderwidth=0)
+style.configure("Treeview.Heading", background="#334155", foreground="#ffffff", font=("Segoe UI", 11, "bold"),
+                relief="flat")
+style.map("Treeview", background=[("selected", "#bfdbfe")], foreground=[("selected", "#1e3a8a")])
+
+table_frame = tk.Frame(root, bg="#ffffff", highlightbackground="#cbd5e1", highlightthickness=1)
+table_frame.pack(fill="both", expand=True, padx=25, pady=(0, 20))
+
+columns = ("score", "genre", "author", "title")
+result_tree = ttk.Treeview(table_frame, columns=columns, show="headings", height=8)
+
+result_tree.heading("score", text="نسبة التطابق")
+result_tree.heading("genre", text="التصنيف")
+result_tree.heading("author", text="المؤلف")
+result_tree.heading("title", text="اسم الكتاب")
+
+result_tree.column("score", width=110, anchor="center")
+result_tree.column("genre", width=180, anchor="center")
+result_tree.column("author", width=180, anchor="center")
+result_tree.column("title", width=260, anchor="e")
+
+# تلوين الصفوف بالتناوب
+result_tree.tag_configure('evenrow', background='#f8fafc')
+result_tree.tag_configure('oddrow', background='#ffffff')
+
+scrollbar = ttk.Scrollbar(table_frame, orient="vertical", command=result_tree.yview)
+result_tree.configure(yscroll=scrollbar.set)
+scrollbar.pack(side="left", fill="y")
+result_tree.pack(fill="both", expand=True)
+
+root.mainloop()
