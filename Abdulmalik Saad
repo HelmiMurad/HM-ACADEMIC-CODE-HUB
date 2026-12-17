@@ -1,0 +1,57 @@
+from datetime import datetime
+
+SAMPLE_FILES = [
+    {"name": "main.py", "path": "/project/main.py", "extension": ".py", "size_kb": 4.2},
+    {"name": "notes.txt", "path": "/project/notes.txt", "extension": ".txt", "size_kb": 1.5},
+    {"name": "report.pdf", "path": "/project/docs/report.pdf", "extension": ".pdf", "size_kb": 120.0},
+    {"name": "logo.png", "path": "/project/assets/logo.png", "extension": ".png", "size_kb": 35.8},
+    {"name": "script.py", "path": "/project/scripts/script.py", "extension": ".py", "size_kb": 2.9},
+]
+
+
+def discover_files(files_pool, extension=None):
+    if not extension:
+        return files_pool
+
+    ext_filter = extension.strip().lower()
+    if not ext_filter.startswith("."):
+        ext_filter = "." + ext_filter
+
+    return [
+        file_item for file_item in files_pool
+        if file_item.get("extension", "").lower() == ext_filter
+    ]
+
+
+def generate_report(files_list, extension=None):
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    total_size = sum(item.get("size_kb", 0) for item in files_list)
+    filter_label = extension if extension else "ALL"
+
+    lines = [
+        "=== File Discovery Report ===",
+        f"Generated at: {timestamp}",
+        f"Extension Filter: {filter_label}",
+        f"Total Files Found: {len(files_list)}",
+        f"Total Size (KB): {total_size:.2f}",
+        "-" * 30,
+    ]
+
+    for index, item in enumerate(files_list, start=1):
+        lines.append(
+            f"{index}. {item['name']} | Path: {item['path']} | Size: {item['size_kb']} KB"
+        )
+
+    return "\n".join(lines)
+
+
+def main():
+    print("File Discovery System")
+    user_ext = input("Enter extension to filter (e.g. .py or press Enter for all): ").strip()
+    matched_files = discover_files(SAMPLE_FILES, user_ext if user_ext else None)
+    report = generate_report(matched_files, user_ext if user_ext else None)
+    print("\n" + report)
+
+
+if __name__ == "__main__":
+    main()
