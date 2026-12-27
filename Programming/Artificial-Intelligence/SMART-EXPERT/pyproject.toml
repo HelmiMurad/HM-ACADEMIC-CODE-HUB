@@ -1,0 +1,9 @@
+[project]
+name = "smart-expert"
+version = "1.0.0"
+description = "Bilingual rule-based expert system for car, computer, and network diagnosis"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.unittest]
+start-directory = "tests"
